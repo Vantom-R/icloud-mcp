@@ -8,7 +8,8 @@ Give Claude access to your iCloud Mail, through a small server that only you con
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea078)](LICENSE)
 [![Node.js 22+](https://img.shields.io/badge/node-22%2B-2ea078)](package.json)
 
-**[اقرأ هذه الصفحة بالعربية](README.ar.md)**
+> [!IMPORTANT]
+> **This is for one person, on their own server.** You install it on a Linux server you control, and it connects one iCloud mailbox: yours. It is not a hosted service, there is no public address to sign up at, and it cannot be shared. Anyone else who wants it installs their own copy.
 
 Apple has no mail API, but iCloud Mail does speak IMAP and SMTP. icloud-mcp puts those behind a remote [MCP](https://modelcontextprotocol.io) server with its own sign-in, so you can add it to Claude as a custom connector and then just ask:
 
@@ -21,7 +22,7 @@ Apple has no mail API, but iCloud Mail does speak IMAP and SMTP. icloud-mcp puts
 ## Why this one
 
 - **It works wherever Claude does.** It is a remote server, so the same connector serves the web, desktop and phone apps.
-- **One mailbox, one owner.** Each install serves a single person. There is no shared database of other people's passwords.
+- **Nobody in the middle.** Your password and your mail pass through your own server, not a company's or a friend's.
 - **Careful with your mail.** Reading never marks a message as read, deleting only moves it to the Trash, and write access is a choice you make during setup.
 - **Custom domains work.** So does Arabic, in search, in old encodings and on the sign-in page.
 - **Accessible.** Setup is a plain text conversation and the sign-in page is one labelled field, both designed for screen readers.
@@ -47,7 +48,7 @@ Without write access, the last six are not offered to Claude at all.
 
 You need:
 
-- A Linux server with systemd and **Node.js 22 or newer** installed system-wide
+- Your own Linux server, such as a small VPS, with systemd and **Node.js 22 or newer** installed system-wide
 - A domain or subdomain pointing at it, with HTTPS
 - An iCloud Mail account
 
@@ -123,10 +124,10 @@ Whoever has root on the server can reach the mailbox, so install it on a machine
 
 ## Limits
 
-- One mailbox per install.
+- One person and one mailbox per install. Two people need two installs.
 - It cannot send attachments yet, and opens only images and text files, not PDF.
 - It answers when Claude asks. It does not push new mail by itself.
-- Sign-in accepts the hosted Claude apps only, not other MCP clients.
+- It works with Claude only. Sign-in accepts the hosted Claude apps and refuses other AI apps and MCP clients.
 
 ## Development
 
