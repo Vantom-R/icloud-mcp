@@ -1,6 +1,6 @@
 module github.com/Vantom-R/icloud-mcp
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/emersion/go-imap/v2 v2.0.0-beta.10
