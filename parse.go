@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"path/filepath"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -112,7 +113,13 @@ func (m *parsedMail) walk(e *message.Entity, depth int) string {
 		name = decoded
 	}
 	data, _ := io.ReadAll(e.Body) // a truncated part still shows what arrived
-	isText := mediaType == "text/plain" || mediaType == "text/html"
+	// A bounce explains itself in message/delivery-status, so show it as text.
+	isText := mediaType == "text/plain" || mediaType == "text/html" || mediaType == "message/delivery-status"
+	if mediaType == "application/octet-stream" {
+		if t, _, _ := mime.ParseMediaType(mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))); t != "" {
+			mediaType = t
+		}
+	}
 	if !isText || disposition == "attachment" || (name != "" && disposition != "inline") {
 		m.attachments = append(m.attachments, attachment{name, mediaType, disposition == "inline" || e.Header.Get("Content-Id") != "" && disposition != "attachment", data})
 		return ""

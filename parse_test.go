@@ -66,6 +66,14 @@ func TestEmptyPlainFallsBackToHTML(t *testing.T) {
 	equal(t, "body", m.body, "rich")
 }
 
+func TestBounceAndGenericAttachmentType(t *testing.T) {
+	m := mustParse(t, crlf("Content-Type: multipart/report; boundary=A", "", "--A", "Content-Type: text/plain", "", "It bounced", "--A", "Content-Type: message/delivery-status", "", "Status: 5.1.1",
+		"--A", "Content-Type: application/octet-stream; name=Invoice.PDF", "Content-Disposition: attachment", "", "x", "--A--", ""))
+	equal(t, "body", m.body, "It bounced\n\nStatus: 5.1.1")
+	equal(t, "type", m.attachments[0].mediaType, "application/pdf")
+	equal(t, "repeated name", showAddr("A@example.com", "a@example.com"), "a@example.com")
+}
+
 func TestBrokenMailStillReads(t *testing.T) {
 	m := mustParse(t, crlf("Subject: ok", "this line is not a header", "From: a@example.com", "", "still here"))
 	equal(t, "subject", m.subject(), "ok")

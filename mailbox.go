@@ -357,7 +357,7 @@ func envelopeAddrs(l []imap.Address) (out []string) {
 }
 
 func showAddr(name, addr string) string {
-	if name == "" {
+	if name == "" || strings.EqualFold(name, addr) {
 		return addr
 	}
 	return name + " <" + addr + ">"
