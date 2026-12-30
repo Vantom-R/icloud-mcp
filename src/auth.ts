@@ -23,13 +23,6 @@ const sha = (s: string) => crypto.createHash('sha256').update(s).digest('base64u
 const random = () => crypto.randomBytes(32).toString('base64url');
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-const TEXT = {
-  en: { title: 'Connect iCloud Mail', errorPrefix: 'Error: ', wrong: 'Wrong password. Try again.', label: 'Connection password', submit: 'Allow and connect',
-    about: 'The app at {host} is asking for access to your mailbox. If you did not start this, close the page.' },
-  ar: { title: 'ربط بريد iCloud', errorPrefix: 'خطأ: ', wrong: 'كلمة المرور غير صحيحة، يرجى المحاولة مجددًا.', label: 'كلمة مرور الربط', submit: 'السماح والربط',
-    about: 'يطلب التطبيق على {host} الوصول إلى بريدك. إذا لم تبدأ الربط بنفسك فأغلق الصفحة.' },
-};
-
 export class SingleUserAuth implements OAuthServerProvider {
   private state: State = { clients: {}, tokens: {} };
   private logins = new Map<string, Pending>();
@@ -92,32 +85,30 @@ export class SingleUserAuth implements OAuthServerProvider {
   }
 
   private page(res: Response, id: string, redirectUri: string, failed = false) {
-    const lang = res.req.acceptsLanguages('en', 'ar') === 'ar' ? 'ar' : 'en';
-    const t = TEXT[lang];
-    const host = `<bdi dir="ltr">${esc(new URL(redirectUri).hostname)}</bdi>`;
+    const host = esc(new URL(redirectUri).hostname);
     res.status(failed ? 401 : 200).set({
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://claude.ai https://claude.com; frame-ancestors 'none'; base-uri 'none'",
-      'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Language',
+      'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
     }).type('html').send(`<!DOCTYPE html>
-<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${failed ? t.errorPrefix : ''}${t.title}</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${failed ? 'Error: ' : ''}Connect iCloud Mail</title>
 <style>body{font:1.1rem/1.7 system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;background:#fff;color:#111}
 label{display:block;font-weight:600}input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.4rem 0 1rem;border:1px solid #555;border-radius:.4rem}
 button{background:#0b57d0;color:#fff;border:0}:focus-visible{outline:3px solid #b35c00;outline-offset:2px}.e{color:#a30000;font-weight:600}
 @media(prefers-color-scheme:dark){body{background:#111;color:#eee}input{background:#222;color:#eee}.e{color:#ff9b9b}}</style></head>
-<body><main><h1>${t.title}</h1>
-<p id="d">${t.about.replace('{host}', host)}</p>
-${failed ? `<p class="e" role="alert" id="e">${t.wrong}</p>` : ''}
+<body><main><h1>Connect iCloud Mail</h1>
+<p id="d">The app at ${host} is asking for access to your mailbox. If you did not start this, close the page.</p>
+${failed ? `<p class="e" role="alert" id="e">Wrong password. Try again.</p>` : ''}
 <form method="post" action="/login"><input type="hidden" name="id" value="${esc(id)}">
-<label for="p">${t.label}</label>
-<input id="p" name="password" type="password" dir="ltr" autocomplete="current-password" required autofocus aria-describedby="${failed ? 'e' : 'd'}"${failed ? ' aria-invalid="true"' : ''}>
-<button type="submit">${t.submit}</button></form></main></body></html>`);
+<label for="p">Connection password</label>
+<input id="p" name="password" type="password" autocomplete="current-password" required autofocus aria-describedby="${failed ? 'e' : 'd'}"${failed ? ' aria-invalid="true"' : ''}>
+<button type="submit">Allow and connect</button></form></main></body></html>`);
   }
 
   async login(req: Request, res: Response) {
     const id = String(req.body?.id ?? ''), password = String(req.body?.password ?? '').slice(0, 1024);
     const p = this.logins.get(id);
-    if (!p || p.exp < now()) { res.status(400).type('text').send('This page expired. Go back to Claude and start again. | انتهت مهلة الصفحة، يرجى العودة إلى Claude وبدء الربط من جديد.'); return; }
+    if (!p || p.exp < now()) { res.status(400).type('text').send('This page expired. Go back to Claude and start again.'); return; }
     if (!await verifyPassword(password, this.loginHash)) {
       console.warn('login: wrong password');
       this.page(res, id, p.params.redirectUri, true);

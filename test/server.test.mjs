@@ -21,10 +21,10 @@ let smtp, server, log = '', accessToken, client, verifier, formId;
 
 const form = (url, body) => fetch(BASE + url, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
 const register = uri => fetch(BASE + '/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ redirect_uris: [uri], client_name: 'Claude', token_endpoint_auth_method: 'none' }) });
-const authorize = (extra = {}, lang = 'en') => fetch(`${BASE}/authorize?` + new URLSearchParams({
+const authorize = (extra = {}) => fetch(`${BASE}/authorize?` + new URLSearchParams({
   client_id: client.client_id, redirect_uri: CALLBACK, response_type: 'code', code_challenge_method: 'S256', state: 'S', resource: `${BASE}/mcp`, scope: 'mail',
   code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), ...extra,
-}), { redirect: 'manual', headers: { 'accept-language': lang } });
+}), { redirect: 'manual' });
 const rpc = async (method, params) => (await fetch(BASE + '/mcp', {
   method: 'POST', headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
   body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
@@ -120,12 +120,10 @@ test('registration only accepts the Claude callback', async () => {
   assert.ok(client.client_id);
 });
 
-test('sign-in page: right target, right language, labelled field', async () => {
+test('sign-in page: right target, labelled field', async () => {
   assert.equal((await authorize({ redirect_uri: 'https://evil.example' })).status, 400);
   assert.match((await authorize({ resource: 'https://other.example/' })).headers.get('location'), /error=invalid_target/);
-  assert.match(await (await authorize({}, 'ar-SA')).text(), /<html lang="ar" dir="rtl">/);
   const page = await (await authorize()).text();
-  assert.match(page, /<html lang="en" dir="ltr">/);
   assert.match(page, /claude\.ai/);
   assert.match(page, /<label for="p">/);
   formId = page.match(/name="id" value="([^"]+)/)[1];

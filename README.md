@@ -24,7 +24,7 @@ Apple has no mail API, but iCloud Mail does speak IMAP and SMTP. icloud-mcp puts
 - **It works wherever Claude does.** It is a remote server, so the same connector serves the web, desktop and phone apps.
 - **Nobody in the middle.** Your password and your mail pass through your own server, not a company's or a friend's.
 - **Careful with your mail.** Reading never marks a message as read, deleting only moves it to the Trash, and write access is a choice you make during setup.
-- **Custom domains work.** So does Arabic, in search, in old encodings and on the sign-in page.
+- **Custom domains work.** So does mail in any language, including old encodings and right-to-left text.
 - **Accessible.** Setup is a plain text conversation and the sign-in page is one labelled field, both designed for screen readers.
 
 ## What Claude can do

@@ -20,7 +20,7 @@ app.set('trust proxy', 'loopback');
 app.get('/health', (_q, r) => { r.type('text').send('ok'); });
 
 const limit = (windowMs: number, max: number, global = false) => rateLimit({
-  windowMs, max, standardHeaders: true, legacyHeaders: false, message: 'Too many attempts. Please wait and try again. | محاولات كثيرة، يرجى الانتظار ثم المحاولة مجددًا.',
+  windowMs, max, standardHeaders: true, legacyHeaders: false, message: 'Too many attempts. Please wait and try again.',
   skipSuccessfulRequests: false, ...(global ? { keyGenerator: () => 'all' } : {}),
 });
 app.post('/login', limit(15 * 60_000, 8), limit(60 * 60_000, 40, true), express.urlencoded({ extended: false, limit: '8kb' }),
