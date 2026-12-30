@@ -1,6 +1,7 @@
-node_modules/
-dist/
+/icloud-mcp
+/dist/
 *.log
+*.test
 .env
 config.json
 oauth.json

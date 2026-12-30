@@ -6,7 +6,7 @@ Give Claude access to your iCloud Mail, through a small server that only you con
 
 [![CI](https://github.com/Vantom-R/icloud-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Vantom-R/icloud-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea078)](LICENSE)
-[![Node.js 22+](https://img.shields.io/badge/node-22%2B-2ea078)](package.json)
+[![Latest release](https://img.shields.io/github/v/release/Vantom-R/icloud-mcp?color=2ea078)](https://github.com/Vantom-R/icloud-mcp/releases/latest)
 
 > [!IMPORTANT]
 > **This is for one person, on their own server.** You install it on a Linux server you control, and it connects one iCloud mailbox: yours. It is not a hosted service, there is no public address to sign up at, and it cannot be shared. Anyone else who wants it installs their own copy.
@@ -22,6 +22,7 @@ Apple has no mail API, but iCloud Mail does speak IMAP and SMTP. icloud-mcp puts
 ## Why this one
 
 - **It works wherever Claude does.** It is a remote server, so the same connector serves the web, desktop and phone apps.
+- **One small program.** Written in Go and compiled to a single file. There is nothing else to install: no runtime, no packages, no containers.
 - **Nobody in the middle.** Your password and your mail pass through your own server, not a company's or a friend's.
 - **Careful with your mail.** Reading never marks a message as read, deleting only moves it to the Trash, and write access is a choice you make during setup.
 - **Custom domains work.** So does mail in any language, including old encodings and right-to-left text.
@@ -48,17 +49,18 @@ Without write access, the last six are not offered to Claude at all.
 
 You need:
 
-- Your own Linux server, such as a small VPS, with systemd and **Node.js 22 or newer** installed system-wide
+- Your own Linux server, such as a small VPS, with systemd (Intel, AMD or ARM, 64-bit)
 - A domain or subdomain pointing at it, with HTTPS
 - An iCloud Mail account
 
 **1. Install**
 
 ```sh
-git clone https://github.com/Vantom-R/icloud-mcp.git
-cd icloud-mcp
-sudo ./install.sh
+curl -fsSLO https://github.com/Vantom-R/icloud-mcp/releases/latest/download/install.sh
+sudo sh install.sh
 ```
+
+The script downloads the program for your processor, checks it against its published checksum and adds a systemd service.
 
 **2. Put HTTPS in front**
 
@@ -77,7 +79,7 @@ At [account.apple.com](https://account.apple.com), open **Sign-In and Security**
 **4. Connect the server to your mailbox**
 
 ```sh
-sudo icloud-mcp-setup
+sudo icloud-mcp setup
 ```
 
 It asks seven short questions and checks the login with Apple before saving. Passwords stay hidden while you type. You will also choose a *connection password*, which is what you use to approve Claude in the next step.
@@ -115,11 +117,12 @@ Whoever has root on the server can reach the mailbox, so install it on a machine
 
 | To do this | Run this |
 |---|---|
-| Change any setting or password | `sudo icloud-mcp-setup` |
-| Sign out every connected app | `sudo icloud-mcp-setup`, then choose a new connection password |
+| Change any setting or password | `sudo icloud-mcp setup` |
+| Sign out every connected app | `sudo icloud-mcp setup`, then choose a new connection password |
 | Check that it is running | `systemctl status icloud-mcp` |
 | Read the log | `journalctl -u icloud-mcp -n 50` |
-| Update | `git pull && sudo ./install.sh` |
+| Update | Run the two commands from step 1 again |
+| See which version you have | `icloud-mcp version` |
 | Turn it off | `sudo systemctl disable --now icloud-mcp` |
 
 ## Limits
@@ -131,21 +134,30 @@ Whoever has root on the server can reach the mailbox, so install it on a machine
 
 ## Development
 
+You need Go. The version is in [`go.mod`](go.mod).
+
 ```sh
-npm ci
-npm run build
-sudo env "PATH=$PATH" npm test
+go build -o icloud-mcp .
+sudo sh install.sh ./icloud-mcp
 ```
 
-The tests run the whole path, from OAuth to sent mail, against a real local IMAP server. They need `dovecot-imapd` 2.3 (Ubuntu 24.04 has it) and root, and never contact Apple.
+To run the tests:
+
+```sh
+sudo env "PATH=$PATH" go test ./...
+```
+
+They cover the whole path, from sign-in to sent mail, against a real local IMAP server, and never contact Apple. The end-to-end part needs root, `openssl` and `dovecot-imapd` 2.3 (Ubuntu 24.04 has it), and is skipped without them.
 
 | File | Role |
 |---|---|
-| [`src/server.ts`](src/server.ts) | HTTP, rate limits and the MCP endpoint |
-| [`src/auth.ts`](src/auth.ts) | OAuth and the sign-in page |
-| [`src/mail.ts`](src/mail.ts) | IMAP and SMTP |
-| [`src/tools.ts`](src/tools.ts) | The tools Claude sees |
-| [`src/setup.ts`](src/setup.ts) | The setup conversation |
+| [`main.go`](main.go) | Commands and the HTTP server |
+| [`auth.go`](auth.go) | OAuth and the sign-in page |
+| [`limit.go`](limit.go) | Rate limits |
+| [`mailbox.go`](mailbox.go) | IMAP and SMTP |
+| [`parse.go`](parse.go), [`html.go`](html.go) | Turning raw mail into readable text, and writing new mail |
+| [`tools.go`](tools.go), [`tools.json`](tools.json) | The tools Claude sees |
+| [`setup.go`](setup.go) | The setup conversation |
 
 ## License
 

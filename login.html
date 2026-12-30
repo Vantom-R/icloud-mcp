@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if .Failed}}Error: {{end}}Connect iCloud Mail</title>
+<style>body{font:1.1rem/1.7 system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;background:#fff;color:#111}
+label{display:block;font-weight:600}input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.4rem 0 1rem;border:1px solid #555;border-radius:.4rem}
+button{background:#0b57d0;color:#fff;border:0}:focus-visible{outline:3px solid #b35c00;outline-offset:2px}.e{color:#a30000;font-weight:600}
+@media(prefers-color-scheme:dark){body{background:#111;color:#eee}input{background:#222;color:#eee}.e{color:#ff9b9b}}</style></head>
+<body><main><h1>Connect iCloud Mail</h1>
+<p id="d">The app at {{.Host}} is asking for access to your mailbox. If you did not start this, close the page.</p>
+{{if .Failed}}<p class="e" role="alert" id="e">Wrong password. Try again.</p>
+{{end}}<form method="post" action="/login"><input type="hidden" name="id" value="{{.ID}}">
+<label for="p">Connection password</label>
+<input id="p" name="password" type="password" autocomplete="current-password" required autofocus{{if .Failed}} aria-invalid="true" aria-describedby="e"{{else}} aria-describedby="d"{{end}}>
+<button type="submit">Allow and connect</button></form></main></body></html>
