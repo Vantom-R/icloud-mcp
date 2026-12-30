@@ -1,0 +1,35 @@
+[Unit]
+Description=iCloud Mail MCP server
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/icloud-mcp/config.json
+
+[Service]
+ExecStart=@NODE@ --max-old-space-size=384 /opt/icloud-mcp/dist/server.js
+DynamicUser=yes
+StateDirectory=icloud-mcp
+StateDirectoryMode=0700
+LoadCredential=config:/etc/icloud-mcp/config.json
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=5
+MemoryMax=700M
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
